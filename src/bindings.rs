@@ -148,12 +148,14 @@ fn default_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
         Backspace; BindingAction::Char('\x7f');
         Escape;    BindingAction::Char('\x1b');
         Tab;       BindingAction::Char('\x09');
+    Tab,        Modifiers::CTRL; BindingAction::Ignore; // ClawMux: next tab (Ctrl+Tab)
+    Tab,        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: prev tab (Ctrl+Shift+Tab)
         Insert;    BindingAction::Esc("\x1b[2~".into());
         Delete;    BindingAction::Esc("\x1b[3~".into());
         PageUp;    BindingAction::Esc("\x1b[5~".into());
         PageDown;  BindingAction::Esc("\x1b[6~".into());
         F1;        BindingAction::Esc("\x1bOP".into());
-        F2;        BindingAction::Esc("\x1bOQ".into());
+        F2;        BindingAction::Ignore; // ClawMux: attention cycle (F2)
         F3;        BindingAction::Esc("\x1bOR".into());
         F4;        BindingAction::Esc("\x1bOS".into());
         F5;        BindingAction::Esc("\x1b[15~".into());
@@ -209,8 +211,8 @@ fn default_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
         F11,        Modifiers::CTRL; BindingAction::Esc("\x1b[23;5~".into());
         F12,        Modifiers::CTRL; BindingAction::Esc("\x1b[24;5~".into());
         "a",        Modifiers::CTRL; BindingAction::Char('\x01');
-        "b",        Modifiers::CTRL; BindingAction::Char('\x02');
-        "c",        Modifiers::CTRL; BindingAction::Char('\x03');
+        "b",        Modifiers::CTRL; BindingAction::Ignore; // ClawMux: sidebar toggle (Ctrl+B)
+        "c",        Modifiers::CTRL; BindingAction::Copy;
         "d",        Modifiers::CTRL; BindingAction::Char('\x04');
         "e",        Modifiers::CTRL; BindingAction::Char('\x05'); // ENQ               vt100
         "f",        Modifiers::CTRL; BindingAction::Char('\x06');
@@ -229,7 +231,8 @@ fn default_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
         "s",        Modifiers::CTRL; BindingAction::Char('\x13');
         "t",        Modifiers::CTRL; BindingAction::Char('\x14');
         "u",        Modifiers::CTRL; BindingAction::Char('\x51');
-        "v",        Modifiers::CTRL; BindingAction::Char('\x16');
+        // ClawMux: Ctrl+V handled at app level (src/keys.rs) to avoid double-paste
+        // "v",        Modifiers::CTRL; BindingAction::Paste;
         "w",        Modifiers::CTRL; BindingAction::Char('\x17');
         "x",        Modifiers::CTRL; BindingAction::Char('\x18');
         "y",        Modifiers::CTRL; BindingAction::Char('\x19');
@@ -238,6 +241,22 @@ fn default_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
         "]",        Modifiers::CTRL; BindingAction::Char('\x1d');
         "\'",       Modifiers::CTRL; BindingAction::Char('\x1c');
         "-",        Modifiers::CTRL; BindingAction::Char('\x1f');
+        // ClawMux: project jump shortcuts (Ctrl+1/2/3)
+        "1",        Modifiers::CTRL; BindingAction::Ignore;
+        "2",        Modifiers::CTRL; BindingAction::Ignore;
+        "3",        Modifiers::CTRL; BindingAction::Ignore;
+        // ClawMux: project switcher (Ctrl+`)
+        "`",        Modifiers::CTRL; BindingAction::Ignore;
+        // ClawMux: session tab jump shortcuts (Alt+1-9)
+        "1",        Modifiers::ALT; BindingAction::Ignore;
+        "2",        Modifiers::ALT; BindingAction::Ignore;
+        "3",        Modifiers::ALT; BindingAction::Ignore;
+        "4",        Modifiers::ALT; BindingAction::Ignore;
+        "5",        Modifiers::ALT; BindingAction::Ignore;
+        "6",        Modifiers::ALT; BindingAction::Ignore;
+        "7",        Modifiers::ALT; BindingAction::Ignore;
+        "8",        Modifiers::ALT; BindingAction::Ignore;
+        "9",        Modifiers::ALT; BindingAction::Ignore;
         // SHIFT
         Enter,      Modifiers::SHIFT; BindingAction::Char('\x0d');
         Backspace,  Modifiers::SHIFT; BindingAction::Char('\x7f');
@@ -274,31 +293,35 @@ fn default_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
         Home,       Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Esc("\x1b[1;6H".into());
         ArrowUp,    Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Esc("\x1b[1;6A".into());
         ArrowDown,  Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Esc("\x1b[1;6B".into());
-        ArrowLeft,  Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Esc("\x1b[1;6D".into());
-        ArrowRight, Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Esc("\x1b[1;6C".into());
+        ArrowLeft,  Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: switch split focus
+        ArrowRight, Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: switch split focus
         "a",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x01');
-        "b",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x02');
-        "c",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x03');
+        "b",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: sidebar toggle
+        "c",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: new Claude session
         "d",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x04');
         "e",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x05');
         "f",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x06');
         "g",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x07');
-        "h",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x08');
+        "h",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: toggle layout
         "i",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x09');
         "j",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0a');
         "k",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0b');
-        "l",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0c');
-        "m",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0d');
-        "n",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0e');
+        "l",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: hook log toggle
+        "m",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: open markdown
+        "n",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore; // ClawMux: new agent
         "o",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x0f');
         "p",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x10');
         "q",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x11');
         "r",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x12');
         "s",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x13');
-        "t",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x14');
+        // ClawMux patch: Ctrl+Shift+T/W/N/H/B are ClawMux shortcuts.
+        // Set to Ignore so they pass through to the app-level keyboard subscription.
+        // ClawMux patch: Ctrl+Shift+T/W are ClawMux shortcuts (close/new tab).
+        // Set to Ignore so they pass through to the app keyboard subscription.
+        "t",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore;
         "u",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x51');
         "v",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x16');
-        "w",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x17');
+        "w",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Ignore;
         "x",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x18');
         "y",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x19');
         "z",        Modifiers::SHIFT | Modifiers::CTRL; BindingAction::Char('\x1a');
@@ -338,7 +361,10 @@ fn platform_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
 fn platform_keyboard_bindings() -> Vec<(Binding<InputKind>, BindingAction)> {
     generate_bindings!(
         KeyboardBinding;
-        "c", Modifiers::SHIFT | Modifiers::COMMAND; BindingAction::Copy;
+        // ClawMux: Ctrl+Shift+C is reserved for "open Claude" at the app level.
+        // Do NOT bind it to Copy here — the default_keyboard_bindings already
+        // sets it to Ignore, and this override was clobbering that.
+        // "c", Modifiers::SHIFT | Modifiers::COMMAND; BindingAction::Copy;
         "v", Modifiers::SHIFT | Modifiers::COMMAND; BindingAction::Paste;
     )
 }
@@ -496,5 +522,22 @@ mod tests {
             );
             assert_eq!(action, &found_action);
         }
+    }
+
+    /// ClawMux: Ctrl+V must NOT be bound to Paste in iced_term defaults.
+    /// The app-level handler (src/keys.rs) owns Ctrl+V to prevent double-paste.
+    #[test]
+    fn ctrl_v_not_bound_to_paste() {
+        let layout = BindingsLayout::default();
+        let action = layout.get_action(
+            InputKind::Char("v".into()),
+            Modifiers::CTRL,
+            TermMode::empty(),
+        );
+        assert_ne!(
+            action,
+            BindingAction::Paste,
+            "Ctrl+V should not be bound to Paste in iced_term — app-level handler owns it"
+        );
     }
 }

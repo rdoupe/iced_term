@@ -85,9 +85,10 @@ impl<'a> TerminalView<'a> {
             iced_core::mouse::Event::ButtonPressed(
                 iced_core::mouse::Button::Left,
             ) => {
-                if !state.is_focused {
-                    return Vec::default();
-                }
+                // ClawMux patch: removed is_focused check — mouse events
+                // should always work. Focus gating only needed for keyboard.
+                // See: https://github.com/Harzu/iced_term/issues/59
+                state.is_focused = true;
 
                 Self::handle_left_button_pressed(
                     state,
@@ -98,10 +99,6 @@ impl<'a> TerminalView<'a> {
                 );
             },
             iced_core::mouse::Event::CursorMoved { position } => {
-                if !state.is_focused {
-                    return Vec::default();
-                }
-
                 Self::handle_cursor_moved(
                     state,
                     self.term.backend.renderable_content(),
@@ -113,10 +110,6 @@ impl<'a> TerminalView<'a> {
             iced_core::mouse::Event::ButtonReleased(
                 iced_core::mouse::Button::Left,
             ) => {
-                if !state.is_focused {
-                    return Vec::default();
-                }
-
                 Self::handle_button_released(
                     state,
                     &terminal_mode,
@@ -341,10 +334,22 @@ impl<'a> TerminalView<'a> {
                 }
             },
             BindingAction::Copy => {
-                clipboard.write(
-                    ClipboardKind::Standard,
-                    self.term.backend.selectable_content(),
-                );
+                let has_range = self
+                    .term
+                    .backend
+                    .renderable_content()
+                    .selectable_range
+                    .is_some();
+                let content = self.term.backend.selectable_content();
+                if content.is_empty() {
+                    return Some(Command::Write(vec![0x03]));
+                } else {
+                    clipboard.write(ClipboardKind::Standard, content);
+                    // Return empty write so commands is non-empty,
+                    // triggering shell.capture_event() to prevent
+                    // the event from leaking to app-level handlers.
+                    return Some(Command::Write(vec![]));
+                }
             },
             _ => {},
         };
@@ -623,12 +628,21 @@ impl Widget<Event, Theme, iced::Renderer> for TerminalView<'_> {
                 )
             },
             iced::Event::Keyboard(keyboard_event) => {
+                // Always track modifier state regardless of focus,
+                // otherwise Ctrl+C binding fails when ModifiersChanged
+                // is missed due to focus gating.
+                if let iced::keyboard::Event::ModifiersChanged(m) =
+                    keyboard_event
+                {
+                    state.keyboard_modifiers = *m;
+                }
+
                 if !state.is_focused {
                     return;
                 }
 
                 self.handle_keyboard_event(state, clipboard, keyboard_event)
-                    .into_iter() // Convert Option to iterator (0 or 1 element)
+                    .into_iter()
                     .collect()
             },
             _ => Vec::new(), // No commands for other events.

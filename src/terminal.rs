@@ -5,6 +5,7 @@ use crate::font::TermFont;
 use crate::settings::{FontSettings, Settings, ThemeSettings};
 use crate::theme::{ColorPalette, Theme};
 use crate::AlacrittyEvent;
+use alacritty_terminal::grid::Dimensions;
 use iced::futures::stream::BoxStream;
 use iced::futures::{SinkExt, StreamExt};
 use iced::widget::canvas::Cache;
@@ -94,6 +95,39 @@ impl Terminal {
 
         self.sync_and_redraw();
         action
+    }
+
+    /// Extract the visible terminal lines as plain text strings.
+    /// Useful for status detection by scanning recent output.
+    pub fn visible_lines(&self) -> Vec<String> {
+        let content = self.backend.renderable_content();
+        let num_cols = content.terminal_size.columns();
+        let num_lines = content.terminal_size.screen_lines();
+        if num_cols == 0 || num_lines == 0 {
+            return Vec::new();
+        }
+
+        let mut lines: Vec<String> = Vec::with_capacity(num_lines);
+        let mut current_line = String::with_capacity(num_cols);
+        let mut current_row: Option<i32> = None;
+
+        for indexed in content.grid.display_iter() {
+            let row = indexed.point.line.0;
+            if current_row != Some(row) {
+                if current_row.is_some() {
+                    lines.push(current_line.trim_end().to_string());
+                    current_line = String::with_capacity(num_cols);
+                }
+                current_row = Some(row);
+            }
+            current_line.push(indexed.c);
+        }
+        // Push the last line
+        if current_row.is_some() {
+            lines.push(current_line.trim_end().to_string());
+        }
+
+        lines
     }
 
     fn sync_and_redraw(&mut self) {
