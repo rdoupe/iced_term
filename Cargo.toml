@@ -9,7 +9,7 @@ categories = ["gui"]
 license = "MIT"
 
 [dependencies]
-alacritty_terminal = "0.25.0"
+alacritty_terminal = "0.26.0"
 iced = { version = "0.14.0", features = [
     "canvas",
     "lazy",
